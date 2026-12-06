@@ -185,6 +185,9 @@ test('End-to-end: auto-sync, Agent Blame capture, remote comments, supersession,
     const st1 = await mcp.callTool('delta_status', { conversationId: convId, cwd: repo })
     assert.equal(st1.syncing, true)
     assert.equal(st1.agentBlameSupported, true)
+    assert.equal(st1.agentBlame.supported, true)
+    assert.equal(st1.agentBlame.active, true)
+    assert.equal(st1.agentBlame.lastError, null)
     assert.equal(st1.contractVersion, 13)
     assert.ok(st1.threadId)
 
@@ -244,6 +247,11 @@ test('End-to-end: auto-sync, Agent Blame capture, remote comments, supersession,
     assert.ok(blameStart, 'Agent Blame thread capture start must run')
     assert.ok(blameStop, 'Agent Blame thread capture stop must run')
     assert.ok(blameStop.at >= blameStart.at)
+
+    const stAfterEdit = await mcp.callTool('delta_status', { conversationId: convId, cwd: repo })
+    assert.ok(stAfterEdit.agentBlame.succeeded >= 2)
+    assert.equal(stAfterEdit.agentBlame.failed, 0)
+    assert.equal(stAfterEdit.agentBlame.lastError, null)
 
     const diffRecord = mockState.appends.find(
       (a) => a.update?.sessionUpdate === 'tool_call_update' && a.update?.status === 'completed',

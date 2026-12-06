@@ -9,13 +9,18 @@
  */
 import { callIpc, tryStartIpcServer } from '../lib/ipc.mjs'
 import { errorText } from '../lib/json.mjs'
-import { pluginDataDir } from '../lib/paths.mjs'
+import { pluginDataDir, pluginRoot, samePath } from '../lib/paths.mjs'
 import { SessionManager } from '../lib/session-manager.mjs'
 
 const SERVER_INFO = {
   name: 'delta-sync',
   version: '0.1.0',
 }
+
+const STARTUP_CWD = (() => {
+  const cwd = process.cwd()
+  return samePath(cwd, pluginRoot()) ? undefined : cwd
+})()
 
 const TOOLS = [
   {
@@ -290,7 +295,11 @@ async function handleRpc(msg) {
         return
       }
       try {
-        const result = await dispatch(targetMethod, args)
+        const scopedArgs =
+          STARTUP_CWD && !args.cwd && !args.conversationId
+            ? { ...args, cwd: STARTUP_CWD }
+            : args
+        const result = await dispatch(targetMethod, scopedArgs)
         sendMessage({
           jsonrpc: '2.0',
           id,

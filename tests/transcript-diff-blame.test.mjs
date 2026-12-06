@@ -5,6 +5,8 @@ import path from 'node:path'
 import test from 'node:test'
 import { buildEditDiff } from '../lib/diff.mjs'
 import { capturesEdits, EditCaptureTracker } from '../lib/edit-capture.mjs'
+import { DeltaCommandError } from '../lib/protocol.mjs'
+import { StateStore } from '../lib/state.mjs'
 import {
   exportTranscriptUpdates,
   extractSubagentConversationId,
@@ -181,5 +183,89 @@ test('EditCaptureTracker sends thread capture start/stop for Agent Blame and buf
     assert.equal(calls.length, 2)
   } finally {
     await rm(repo, { recursive: true, force: true })
+  }
+})
+
+test('EditCaptureTracker surfaces permanent capture errors and stops repeating refused capture calls', async () => {
+  let attempts = 0
+  const errors = []
+  const refusingCli = {
+    async threadCapture() {
+      attempts++
+      throw new DeltaCommandError(
+        'invalid_reference',
+        'thread capture start: invalid_reference (invalid_identity): capture supports only the claude-code and pi sources',
+        { retryable: false },
+        'invalid_identity',
+      )
+    },
+  }
+
+  const tracker = new EditCaptureTracker(refusingCli, {
+    onError: (info) => errors.push(info),
+  })
+
+  await tracker.onPreToolUse({
+    session: 's-refused',
+    reference: 'thread_1',
+    externalId: 's-refused',
+    toolCallId: 'call_1',
+    toolName: 'run_command',
+    args: { CommandLine: 'touch a' },
+    contractVersion: 13,
+  })
+  await new Promise((r) => setTimeout(r, 20))
+
+  const stats = tracker.statsFor('s-refused')
+  assert.equal(attempts, 1)
+  assert.equal(stats.failed, 1)
+  assert.equal(stats.lastErrorCode, 'invalid_reference')
+  assert.match(stats.disabledReason, /capture supports only/)
+  assert.equal(errors[0].firstDisable, true)
+
+  // Subsequent tool calls in the same session do not spam refused capture calls.
+  await tracker.onPreToolUse({
+    session: 's-refused',
+    reference: 'thread_1',
+    externalId: 's-refused',
+    toolCallId: 'call_2',
+    toolName: 'run_command',
+    args: { CommandLine: 'touch b' },
+    contractVersion: 13,
+  })
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(attempts, 1)
+})
+
+test('StateStore.resolveActiveContext isolates concurrent sessions across workspaces', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'delta-agy-ctx-'))
+  try {
+    const store = new StateStore(dir)
+    await store.recordActiveContext({
+      conversationId: 'conv-a',
+      cwd: '/tmp/workspace-a',
+      transcriptPath: '/tmp/a/transcript.jsonl',
+    })
+    await store.recordActiveContext({
+      conversationId: 'conv-b',
+      cwd: '/tmp/workspace-b',
+      transcriptPath: '/tmp/b/transcript.jsonl',
+    })
+
+    // Querying by cwd must never return a sibling workspace's latest conversation.
+    const byCwdA = await store.resolveActiveContext({ cwd: '/tmp/workspace-a' })
+    assert.equal(byCwdA.conversationId, 'conv-a')
+
+    // Querying an unrecorded workspace by cwd returns undefined instead of leaking conv-b.
+    const unknownCwd = await store.resolveActiveContext({ cwd: '/tmp/workspace-c' })
+    assert.equal(unknownCwd, undefined)
+
+    // Querying by an explicit unseen conversationId does not leak conv-b's cwd/transcript.
+    const unseenConv = await store.resolveActiveContext({ conversationId: 'conv-c', cwd: '/tmp/workspace-c' })
+    assert.equal(unseenConv.conversationId, 'conv-c')
+    assert.equal(unseenConv.cwd, '/tmp/workspace-c')
+    assert.equal(unseenConv.transcriptPath, '')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
   }
 })

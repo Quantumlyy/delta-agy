@@ -6,7 +6,7 @@ This native [Google Antigravity](https://antigravity.google/docs/plugins/) plugi
 
 ## Features
 
-- **Agent Blame (`thread capture`, contract >= 11)**: Automatically brackets file-editing tools (`edit_file`, `write_file`, `run_command`) with `delta thread capture start` / `stop` timestamps and attaches unified `git_patch` diffs on file edits.
+- **Agent Blame (`thread capture`, contract >= 11)**: Automatically brackets file-editing tools (`edit_file`, `write_file`, `run_command`) with `delta thread capture start` / `stop` timestamps and attaches unified `git_patch` diffs on file edits. Any capture refusal from the CLI is surfaced directly in `delta_status.agentBlame` (current Delta CLI builds allowlist `claude-code` and `pi` for `thread capture`; once Delta opens `thread capture` to custom `--source` plugins, Agent Blame attribution activates automatically).
 - **Automatic & Manual Syncing**: Shares the exact `.delta/settings.json` repository policy format with Delta App and Delta's Claude Code plugin (`manual`, `private`, or `organization`), kept out of Git via `$GIT_COMMON_DIR/info/exclude`.
 - **Multiplayer Collaboration**: Streams teammate messages, agent replies, and inline Delta review `<comments>` into Antigravity before each turn (`PreInvocation`) via `delta thread watch --participate Antigravity`, and immediately stops local turns superseded by a teammate (`PreToolUse` / `PreInvocation` / `PostInvocation`).
 - **Join Teammates' Threads**: Mounts a shared thread's synced worktrees via `delta thread mount --owner` with seamless handoff to a fresh Antigravity session (or in-place joining).

@@ -16,6 +16,10 @@ This workspace has the Delta plugin enabled. Follow these conventions when worki
 - Before sharing a session for the first time, clearly state that Delta uploads the conversation (prompts, responses, thinking, tool calls) and the Git checkout's non-ignored files (including uncommitted changes).
 - Never modify `.delta/settings.json` without the user's confirmation, and keep it excluded from Git via `$GIT_COMMON_DIR/info/exclude`.
 
+## Scoping MCP Tool Calls
+
+- Always pass your active `conversationId` and workspace `cwd` when calling `delta_status`, `delta_setup`, `delta_share`, `delta_unshare`, `delta_pause`, `delta_join`, `delta_read_thread`, or `delta_resolve_conflict` so concurrent Antigravity conversations never cross-contaminate.
+
 ## Joined Thread Checkouts
 
 - When working in a joined Delta thread, always make file edits inside the mounted worktree directory reported by `delta_join` or `delta_status`.

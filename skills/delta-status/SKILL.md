@@ -8,9 +8,9 @@ description: >-
 
 # Delta Sync & Agent Blame Status
 
-1. Call `delta_status`.
+1. Call `delta_status` with the current `conversationId` and workspace `cwd`.
 2. Report:
-   - Delta CLI path, negotiated contract version, and whether **Agent Blame** (`thread capture`, contract >= 11) is active.
+   - Delta CLI path, negotiated contract version, and `agentBlame` status (`supported`, `active`, `attempted`, `succeeded`, `failed`, and any `lastError` or `disabledReason`).
    - Sign-in status and `.delta/settings.json` repository policy.
    - Thread ID, share URL, visibility, upload state, mounted checkout paths, and watcher phase.
    - Pending vs acknowledged outbox records, online participants, and recorded subagent child threads.

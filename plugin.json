@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "delta",
+  "displayName": "Delta",
+  "version": "0.1.0",
+  "description": "Sync Antigravity sessions, file edits, and Agent Blame to Delta threads. Share conversations with teammates and join shared threads.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Set up automatic Delta syncing for this repository",
+    "Share this conversation on Delta with my team",
+    "Check the Delta sync status for this session"
+  ],
+  "author": {
+    "name": "Nejc Drobnič"
+  },
+  "homepage": "https://delta.dev",
+  "repository": "https://github.com/Quantumlyy/delta-agy",
+  "license": "MIT",
+  "keywords": [
+    "delta",
+    "zed",
+    "agent-blame",
+    "collaboration",
+    "threads",
+    "sync"
+  ]
+}

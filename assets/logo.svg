@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Delta">
+  <defs>
+    <linearGradient id="delta-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="delta-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#delta-bg)" stroke="#334155" stroke-width="2"/>
+  <path d="M64 31L98 91H30L64 31Z" fill="none" stroke="url(#delta-stroke)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M64 52L80 81H48L64 52Z" fill="url(#delta-stroke)" fill-opacity="0.28"/>
+  <circle cx="64" cy="72" r="4.5" fill="#F8FAFC"/>
+</svg>
